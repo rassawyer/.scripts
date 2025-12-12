@@ -243,13 +243,14 @@ workspace 5 output "Lenovo Group Limited L28u-35 U1APN095"
 workspace 6 output "Lenovo Group Limited L28u-35 U1APN095"
 workspace 7 output "Lenovo Group Limited L28u-35 U1APN095"
 
-workspace 10 output HDMI-A-2
+workspace 8 output "Lenovo Group Limited 0x41B7 Unknown"
+workspace 9 output "Lenovo Group Limited 0x41B7 Unknown"
+workspace 10 output "Lenovo Group Limited 0x41B7 Unknown"
 
 # Desktop #1 assignments
-assign [app_id="postman"] → 2
 
 # Desktop #2 assignments
-assign [app_id="pcmanfm"] → 3
+assign [app_id="postman"] → 2
 
 # Desktop #3 assignments
 assign [app_id="thunar"] → 3
