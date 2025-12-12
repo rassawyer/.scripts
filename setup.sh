@@ -29,6 +29,22 @@ ln -sf "$HOME/.scripts/dotFiles/zshenv" "$HOME/.zshenv"
 ################################################################################
 
 ################################################################################
+## Move scripts that set local IP variables into place
+cp Set_IP_ENV.sh /etc/NetworkManager/dispatcher.d/Set_IP_ENV.sh
+cp update_local_ip.sh /usr/local/bin/update_local_ip.sh
+
+## How it works: on network change, NetworkManager calls dispatchers. That
+# dipatcher runs the script Set_IP_ENV.sh, which in turn calls the scrip
+# update_local_ip.sh. That script creates one or two small files, depending on 
+# the number of active network connections, which consist of simply an export
+# command, that export an env with the current local IP. This env can then be 
+# added to the current environment by sourcing these files. The script that 
+# creates them, also sets them as world readable, so that they can be sourced
+# without sudo.
+
+################################################################################
+
+################################################################################
 ## setup Android build utilities and directories
 curl https://storage.googleapis.com/git-repo-downloads/repo > $HOME/.scripts/repo
 chmod a+x "$HOME/.scripts/repo"
