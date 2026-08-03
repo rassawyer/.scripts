@@ -23,6 +23,7 @@ bindsym Mod4+Shift+q kill
 
 # start dmenu (a program launcher)
 bindsym Mod4+d exec rofi -show combi
+bindsym Mod4+r exec rofi -show run
 
 # change focus
 bindsym Mod4+$left focus left
@@ -108,9 +109,9 @@ bindsym Mod4+Shift+0 move container to workspace 10
 # reload the configuration file
 bindsym Mod4+Shift+c reload
 # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
-bindsym Mod4+Shift+r restart
+bindsym Mod4+Shift+e restart
 # exit i3 (logs you out of your X session)
-bindsym Mod4+Shift+e exec "swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit Sway? This will end your Wayland session.' -b 'Yes, exit Sway' 'swaymsg exit'"
+bindsym Mod4+q exec "swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit Sway? This will end your Wayland session.' -b 'Yes, exit Sway' 'swaymsg exit'"
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
@@ -136,7 +137,7 @@ mode "resize" {
         bindsym Escape mode "default"
 }
 
-bindsym Mod4+r mode "resize"
+bindsym Mod4+Shift+r mode "resize"
 ###############################################################################
 
 
@@ -152,13 +153,10 @@ bar {
 ###############################################################################
 ### Idle configuration
 #
-# Example configuration:
-#
 exec lockscreen
 
-# This will lock your screen after 300 seconds of inactivity, then turn off
-# your displays after another 300 seconds, and turn your screens back on when
-# resumed. It will also lock your screen before your computer goes to sleep.
+# This will invoke a script called "lockscreen". YOu should check that script
+# to see exactly what it does. (In my setup, it is located at $HOME/.scripts)
 ###############################################################################
 
 
@@ -202,7 +200,7 @@ bindsym --release XF86Sleep exec swaylock -f -i /home/rassawyer/.scripts/dotFile
 bindsym --release XF86Eject exec eject
 bindsym Mod4+t exec alacritty
 bindsym Mod4+m exec music
-bindsym Mod4+p exec vlc
+## bindsym Mod4+p exec vlc
 bindsym Mod4+g exec gimp
 bindsym Mod4+i exec inkscape
 # Take a screenshot with all output and save it into screenshots
@@ -218,6 +216,15 @@ bindsym Mod4+Print exec grim -t jpeg -g "$(slurp)" ~/screenshots/$(date +%Y-%m-%
 input 1:1:AT_Translated_Set_2_keyboard xkb_numlock enabled
 input type:touchpad {
         tap enabled
+}
+################################################################################
+
+
+################################################################################
+# Trackpoint configurations
+input "TPPS/2 Elan TrackPoint" {
+    pointer_accel -1.0
+    accel_profile flat
 }
 ################################################################################
 
@@ -251,6 +258,7 @@ workspace 10 output "Lenovo Group Limited 0x41B7 Unknown"
 
 # Desktop #2 assignments
 assign [app_id="postman"] → 2
+assign [app_id="superproductivity"] → 2
 
 # Desktop #3 assignments
 assign [app_id="thunar"] → 3
@@ -294,7 +302,7 @@ exec sway_background
 exec mako
 
 # Tmux Scripts
-exec tmuxDev
+# exec tmuxDev
 
 ###############################################################################
 
