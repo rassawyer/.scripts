@@ -12,7 +12,7 @@ files=(
 git add -- "${files[@]}"
 
 if ! git diff --cached --quiet -- "${files[@]}"; then
-    git commit -m "Updated package lists" -- "${files[@]}"
+    git commit -m "chore: refresh package lists." -- "${files[@]}"
 else
     echo "Package lists unchanged."
 fi

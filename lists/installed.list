@@ -1,6 +1,6 @@
 7zip 26.06-1
 a2ps 4.15.8-1
-a52dec 0.8.0-3
+a52dec 0.8.1-1
 aalib 1.4rc5-19
 abseil-cpp 20260817.0-2
 acl 2.4.0-1
@@ -31,15 +31,12 @@ apr-util 1.6.6-3
 aquamarine 0.16.0-2
 archey3 0.5-16
 archlinux-keyring 20261204-1
-arduino-cli 1.6.1-1
 arduino-ide-bin 2.3.10-1
 argon2 20190702-7
 aria2 1.37.0-3
 arp-scan 1.10.0-5
 asciiquarium 1.1-8
-asio 1.40.0-1
 aspnet-runtime-10.0 10.0.16.sdk116-1
-aspnet-targeting-pack-10.0 10.0.16.sdk116-1
 at-spi2-core 2.62.2-1
 atkmm 2.28.5-2
 attica 6.33.0-1
@@ -153,7 +150,6 @@ dosfstools 4.2-5
 dotnet-host 11.0.1.sdk101-2
 dotnet-runtime-10.0 10.0.16.sdk116-1
 dotnet-runtime-9.0 9.0.22.sdk123-2
-dotnet-targeting-pack-10.0 10.0.16.sdk116-1
 double-conversion 3.4.0-2
 dtc 1:1.8.1-1
 duktape 2.7.0-7
