@@ -1,15 +1,21 @@
-## make sure the ssh agent is running
-eval `ssh-agent`
+#!/bin/bash
 
-## Add ssh keys to allow automatic login
-ssh-add /home/rassawyer//.ssh/github
+set -Eeuo pipefail
 
-## cd to the correct directory
-cd /home/rassawyer//.scripts
+cd "$HOME/.scripts"
 
-## add any untracked files, and any changes
-## commit the new and modified files.
-git commit -m 'updated package lists' /home/rassawyer//.scripts/lists/official.list /home/rassawyer/.scripts/lists/manual.list
+files=(
+    lists/official.list
+    lists/manual.list
+)
 
-## push the changes to github
+git add -- "${files[@]}"
+
+if ! git diff --cached --quiet -- "${files[@]}"; then
+    git commit -m "Updated package lists" -- "${files[@]}"
+else
+    echo "Package lists unchanged."
+fi
+
 git push
+

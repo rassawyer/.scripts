@@ -1,47 +1,49 @@
 #!/bin/bash
-echo "Checking for root..."
-if [ "$(id -u)" != "0" ] ;
-then
-	echo "No root access found, elevating permissions..."
-	[ "$UID" -eq 0 ] || exec sudo bash "$0" "$@"
+
+set -Eeuo pipefail
+
+trap 'printf "\nERROR: Line %s: %s\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
+
+BACKUP_DIR="$HOME/.bak"
+LIST_DIR="$HOME/.scripts/lists"
+TIMESTAMP="$(date +%F_%H%M%S)"
+
+if (( EUID == 0 )); then
+    echo "Run this script as a regular user."
+    exit 1
 fi
 
-echo "Password accepted; Proceeding"
+echo "Authenticating..."
+sudo -v
+
+mkdir -p "$BACKUP_DIR" "$LIST_DIR"
 
 echo "Backing up pacman database..."
+tar -C /var/lib/pacman -cjf \
+    "$BACKUP_DIR/pacman-database-$TIMESTAMP.tar.bz2" \
+    local
 
-tar -cjf /home/rassawyer/.bak/pacman-database.tar.bz2 /var/lib/pacman/local
+echo "Performing system upgrade..."
+sudo pacman -Syu
 
-echo "Removing unneeded packages..."
+echo "Cleaning package cache..."
+sudo paccache -r
 
-paccache -r
+echo "Updating filesystem index..."
+sudo updatedb
 
-echo "Updating signature keys..."
+echo "Generating package inventories..."
+pacman -Qqen > "$LIST_DIR/official.list"
+pacman -Qqem > "$LIST_DIR/manual.list"
+pacman -Q > "$LIST_DIR/installed.list"
 
-pacman-key --populate archlinux
+echo "Checking for orphaned packages..."
+pacman -Qdt || true
 
-echo "Updating database..."
-
-updatedb
-
-echo "Optimizing database..."
-
-pacman-optimize && sync
-
-echo "Checking for updates and Performing system upgrade..."
-
-pacman -Syyu
+echo "Pushing updated lists to remote..."
+syncup
 
 sudo -k
 
-echo "Optimize and update successful; Generating updated package lists..."
+echo "System maintenance completed successfully."
 
-pacman -Qqnt > /home/rassawyer/.scripts/lists/official.list
-
-pacman -Qqm > /home/rassawyer/.scripts/lists/manual.list
-
-echo "Pushing updated lists to remote"
-
-syncup
-
-exit 0

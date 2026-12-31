@@ -1,25 +1,37 @@
 #!/bin/bash
 
-# This will run reflector on mirrorlist, getting the most recent mirrorlist, then copying it into the local location.
+set -Eeuo pipefail
 
-# Check for root access to write mirrorlist to pacman.d...
+MIRRORLIST="/etc/pacman.d/mirrorlist"
+TEMPFILE="$(mktemp)"
 
-if [ "$(id -u)" != "0" ] ;
-then
-	echo "Not running as root, checking for elevated permissions..."
-	[ "$UID" -eq 0 ] || exec sudo bash "$0" "$@"
+trap 'rm -f "$TEMPFILE"' EXIT
+
+echo "Retrieving and ranking mirrors..."
+
+reflector \
+    --verbose \
+    --country 'United States' \
+    --protocol https \
+    --age 12 \
+    --latest 30 \
+    --sort rate \
+    --number 10 \
+    --save "$TEMPFILE"
+
+if ! grep -q '^Server = ' "$TEMPFILE"; then
+    echo "ERROR: No usable mirrors returned." >&2
+    exit 1
 fi
 
-# Backing up existing mirror list, in case of issue
-mv /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
+echo "Backing up existing mirrorlist..."
+sudo cp -a "$MIRRORLIST" "$MIRRORLIST.bak"
 
-# Get most recent mirrorlist...
+echo "Installing new mirrorlist..."
+sudo install -m 644 "$TEMPFILE" "$MIRRORLIST.new"
+sudo mv -f "$MIRRORLIST.new" "$MIRRORLIST"
 
-curl -o /etc/pacman.d/mirrorlist https://www.archlinux.org/mirrorlist/all/
-	
 sudo -k
 
+echo "Mirrorlist successfully updated."
 
-# Rank mirriorlist by date and speed...
-
-reflector --verbose --country 'United States' -l 200 -f 200 -p https --sort rate --save /etc/pacman.d/mirrorlist
