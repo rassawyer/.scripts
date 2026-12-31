@@ -15,6 +15,7 @@
 #EXCEPT: ignore history files
 zsh/.zhistory
 zsh/.zhistory.lock
+zsh/.zcompdump
 
 # WM / bar / notifications / launcher
 !sway/
@@ -31,8 +32,8 @@ zsh/.zhistory.lock
 !systemd/**
 
 # CLI tools & small configs that are nice to keep
-!htop/
-!htop/**
+#!htop/
+#!htop/**
 !nnn/
 !nnn/**
 !archey3.cfg
@@ -46,10 +47,10 @@ zsh/.zhistory.lock
 #!gtk-3.0/
 
 # File managers / DE bits
-!Thunar/
-!Thunar/**
-!xfce4/
-!xfce4/**
+#!Thunar/
+#!Thunar/**
+#!xfce4/
+#!xfce4/**
 
 ##########
 # INTENTIONALLY **NOT** TRACKED BY DEFAULT
