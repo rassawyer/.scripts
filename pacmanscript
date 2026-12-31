@@ -5,7 +5,7 @@ set -Eeuo pipefail
 trap 'printf "\nERROR: Line %s: %s\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 
 BACKUP_DIR="$HOME/.bak"
-LIST_DIR="$HOME/.scripts/lists"
+source "$HOME/.scripts/lib/inventory.sh"
 TIMESTAMP="$(date +%F_%H%M%S)"
 
 if (( EUID == 0 )); then
@@ -18,9 +18,9 @@ printf '%s\n' \
     "  - Upgrade the system (pacman -Syu)" \
     "  - Remove older cached packages (paccache -r)" \
     "  - Refresh the filesystem search index (updatedb)" \
-    "Afterward, it will refresh package lists, check for orphans, and run syncup (git push)." >&2
+    "Afterward, it will refresh package lists, check for orphans, and run syncup (pushes only on current)." >&2
 
-mkdir -p "$BACKUP_DIR" "$LIST_DIR"
+mkdir -p "$BACKUP_DIR"
 
 echo "Backing up pacman database..."
 tar -C /var/lib/pacman -cjf \
@@ -37,15 +37,13 @@ echo "Updating filesystem index..."
 sudo -p $'Refresh the filesystem search index.\n[sudo] Password for %p: ' updatedb
 
 echo "Generating package inventories..."
-pacman -Qqen > "$LIST_DIR/official.list"
-pacman -Qqem > "$LIST_DIR/manual.list"
-pacman -Q > "$LIST_DIR/installed.list"
+"$SCRIPTS_DIR/pkglsts"
 
 echo "Checking for orphaned packages..."
 pacman -Qdt || true
 
-echo "Pushing updated lists to remote..."
-syncup
+echo "Checking package inventory sync..."
+"$SCRIPTS_DIR/syncup"
 
 echo "System maintenance completed successfully."
 
