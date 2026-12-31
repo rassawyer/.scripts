@@ -90,7 +90,7 @@ The `setup.sh` script is intended to automate portions of the initial workstatio
 | `pacmanscript` | Performs system updates, backups, cache cleanup, and package inventory synchronization. |
 | `reflectorscript` | Retrieves, ranks, and installs an updated Pacman mirrorlist. |
 | `pkglsts` | Generates package inventories. |
-| `syncup` | Commits changes to selected package inventories and pushes to Git. |
+| `syncup` | Commits and pushes this machine’s inventories only on `current`. |
 | `setup.sh` | Automates portions of the initial workstation setup. |
 
 ### Desktop & Session Management
@@ -156,12 +156,12 @@ It performs the following operations in order:
 5. Updates the filesystem search index.
 6. Regenerates package inventories.
 7. Checks for orphaned packages.
-8. Synchronizes selected package inventories with Git.
+8. Runs `syncup` to publish inventories when on `current`.
 
 Pacman database backups are stored in `~/.bak/`.
 
 > [!NOTE]
-> Run `pacmanscript` as a regular user. Each sudo password prompt explains which operation needs elevated privileges. Your system's sudo policy controls credential caching. The script automatically pushes changes to `official.list` and `manual.list` to the configured Git remote.
+> Run `pacmanscript` as a regular user. Each sudo password prompt explains which operation needs elevated privileges. Your system's sudo policy controls credential caching.
 
 ### Mirror Management
 
@@ -175,20 +175,23 @@ The existing mirrorlist is backed up before replacement.
 
 ## Package Inventories
 
-Package inventories are maintained to simplify rebuilding an existing installation.
+Copy `machine.env.example` to `machine.env` if the local file is missing. Replace `<hostname>` with the machine’s unique hostname in `MACHINE_ID`. Use letters, digits, underscores, and hyphens. The scripts read this value from the file on every run.
+
+Run `pkglsts` to regenerate all three files under `~/.scripts/lists/<hostname>/` without upgrading or publishing. Run `syncup` to commit and push all three for this machine. It only publishes from `current` to its matching upstream branch when their tips agree. Other branches leave the generated files in the working tree. If the branches differ, reconcile them and rerun `syncup`.
 
 | File | Contents |
 |---|---|
-| `lists/official.list` | Explicitly installed packages available in configured repositories. |
-| `lists/manual.list` | Explicitly installed foreign packages, including AUR and locally installed packages. |
-| `lists/installed.list` | All installed packages and their versions. |
+| `official.list` | Explicitly installed packages available in configured repositories. |
+| `manual.list` | Explicitly installed foreign packages, including AUR and locally installed packages. |
+| `installed.list` | All installed packages and their versions. |
 
 ### Restoring Packages
 
 Reinstall explicitly installed repository packages using:
 
 ```bash
-sudo pacman -S --needed - < ~/.scripts/lists/official.list
+. "$HOME/.scripts/machine.env"
+sudo pacman -S --needed - < "$HOME/.scripts/lists/${MACHINE_ID:?}/official.list"
 ```
 
 Foreign packages should be reviewed and installed separately using the appropriate AUR helper or original installation method.
