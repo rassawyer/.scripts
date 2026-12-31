@@ -1,0 +1,82 @@
+{
+  "en": {
+    "translated": 100,
+    "proofread": 100
+  },
+  "cs": {
+    "translated": 100,
+    "proofread": 100
+  },
+  "de": {
+    "translated": 100,
+    "proofread": 100
+  },
+  "el": {
+    "translated": 100,
+    "proofread": 0
+  },
+  "es": {
+    "translated": 94,
+    "proofread": 94
+  },
+  "fr": {
+    "translated": 100,
+    "proofread": 88
+  },
+  "hu": {
+    "translated": 100,
+    "proofread": 0
+  },
+  "it": {
+    "translated": 100,
+    "proofread": 100
+  },
+  "ja": {
+    "translated": 100,
+    "proofread": 64
+  },
+  "nl": {
+    "translated": 100,
+    "proofread": 0
+  },
+  "pl": {
+    "translated": 100,
+    "proofread": 100
+  },
+  "pt": {
+    "translated": 100,
+    "proofread": 0
+  },
+  "ru": {
+    "translated": 100,
+    "proofread": 53
+  },
+  "sk": {
+    "translated": 100,
+    "proofread": 100
+  },
+  "sv": {
+    "translated": 100,
+    "proofread": 12
+  },
+  "tr": {
+    "translated": 100,
+    "proofread": 0
+  },
+  "uk": {
+    "translated": 100,
+    "proofread": 0
+  },
+  "vi": {
+    "translated": 80,
+    "proofread": 0
+  },
+  "zh": {
+    "translated": 100,
+    "proofread": 0
+  },
+  "zh_TW": {
+    "translated": 100,
+    "proofread": 0
+  }
+}
