@@ -26,10 +26,6 @@ zstyle ':vcs_info:git:*' actionformats '(%b|%a%u%c)'
 ## Bring in my aliases ########################################################
 source $ZDOTDIR/alias.conf
 
-## ZSH Options ################################################################
-_comp_options+=(globdots) # With hidden files
-source $ZDOTDIR/completion.zsh
-
 ## OPENING SCREEN GEMS #########################################################
 ## Only if not in Tmux #########################################################
 if ! { [ "$TERM" = "tmux-256color" ] && [ -n "$TMUX" ]; } then
@@ -58,12 +54,11 @@ if [[ ":$FPATH:" != *":$HOME/.zsh/completions:"* ]]; then export FPATH="$HOME/.z
 
 # Lines configured by zsh-newuser-install #####################################
 bindkey -v
+source "$ZDOTDIR/completion.zsh"
 # End of lines configured by zsh-newuser-install
 
 # The following lines were added by compinstall
 
-autoload -Uz compinit
-compinit
 # End of lines added by compinstall
 . "$HOME/.deno/env"
 

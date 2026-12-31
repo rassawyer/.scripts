@@ -5,17 +5,18 @@
 #  \____\___/|_|  |_|_|   |_____|_____| |_| |___\___/|_| \_|
  #
 
-# +---------+
-# | General |
-# +---------+
+# General #####################################################################
 
-# source ./gambit.zsh
+# Initialize completion cache
+mkdir -p "$XDG_CACHE_HOME/zsh/zcompcache"
 
-# Load more completions
-fpath=($DOTFILES/zsh/plugins/zsh-completions/src $fpath)
-
-# Should be called before compinit
+# Initialize completion system
 zmodload zsh/complist
+autoload -Uz compinit
+compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"
+
+# Include hidden files
+_comp_options+=(globdots)
 
 # Use hjlk in menu selection (during completion)
 # Doesn't work well with interactive mode
@@ -30,8 +31,6 @@ bindkey -M menuselect '^xh' accept-and-hold                # Hold
 bindkey -M menuselect '^xn' accept-and-infer-next-history  # Next
 bindkey -M menuselect '^xu' undo                           # Undo
 
-autoload -U compinit; compinit
-_comp_options+=(globdots) # With hidden files
 
 # Only work with the Zsh function vman
 # See $DOTFILES/zsh/scripts.zsh
@@ -58,7 +57,7 @@ zstyle ':completion:*' completer _extensions _complete _approximate
 
 # Use cache for commands using cache
 zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path "$XDG_CACHE_HOME/zsh/.zcompcache"
+zstyle ':completion:*' cache-path "$XDG_CACHE_HOME/zsh/zcompcache"
 # Complete the alias when _expand_alias is used as a function
 zstyle ':completion:*' complete true
 
