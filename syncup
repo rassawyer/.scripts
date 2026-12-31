@@ -1,21 +1,43 @@
 #!/bin/bash
 
 set -Eeuo pipefail
+source "$HOME/.scripts/lib/inventory.sh"
+cd "$SCRIPTS_DIR"
 
-cd "$HOME/.scripts"
-
-files=(
-    lists/official.list
-    lists/manual.list
-)
-
-git add -- "${files[@]}"
-
-if ! git diff --cached --quiet -- "${files[@]}"; then
-    git commit -m "chore: refresh package lists." -- "${files[@]}"
-else
-    echo "Package lists unchanged."
+branch=$(git branch --show-current)
+if [[ "$branch" != current ]]; then
+    echo "Keeping inventories local. Only current publishes package lists."
+    exit 0
 fi
 
-git push
+files=("$LIST_DIR/official.list" "$LIST_DIR/manual.list" "$LIST_DIR/installed.list")
+for file in "${files[@]}"; do
+    if [[ ! -f "$file" || -L "$file" ]]; then
+        echo "Missing or invalid $file. Run pkglsts first." >&2
+        exit 1
+    fi
+done
 
+# Never publish pending local work as a side effect of maintenance.
+remote=$(git config --get "branch.$branch.remote" || true)
+ref=$(git config --get "branch.$branch.merge" || true)
+if [[ -z "$remote" || "$ref" != "refs/heads/$branch" ]]; then
+    echo "No matching upstream branch. Keeping inventories local."
+    exit 0
+fi
+base=$(git rev-parse HEAD)
+tip=$(git ls-remote --refs "$remote" "$ref")
+if [[ "$tip" != "$base"$'\t'"$ref" ]]; then
+    echo "Local and remote branches differ. Keeping inventories local."
+    exit 0
+fi
+
+git add -- "${files[@]}"
+if git diff --cached --quiet -- "${files[@]}"; then
+    echo "Package lists unchanged."
+    exit 0
+fi
+git commit --only -m "chore: refresh package lists for $MACHINE_ID." -- "${files[@]}"
+commit=$(git rev-parse HEAD)
+[[ $(git rev-parse "$commit^") == "$base" ]] || exit 1
+git push --no-follow-tags "$remote" "$commit:$ref"
