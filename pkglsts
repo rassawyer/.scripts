@@ -1,6 +1,18 @@
-pacman -Qqen > $HOME/.scripts/lists/official.list
+#!/bin/bash
 
-pacman -Qq > $HOME/.scripts/lists/complete.list
+set -Eeuo pipefail
+source "$HOME/.scripts/lib/inventory.sh"
 
-comm -2 -3  $HOME/.scripts/lists/complete.list  $HOME/.scripts/lists/official.list  >  $HOME/.scripts/lists/aur.list
+mkdir -p "$LIST_DIR"
+tmp=$(mktemp -d "$LIST_DIR/.inventory.XXXXXXXX")
+trap 'rm -f "$tmp/"*.list && rmdir "$tmp"' EXIT
 
+# Finish all queries before replacing any existing inventory.
+pacman -Qqen > "$tmp/official.list"
+pacman -Qqem > "$tmp/manual.list"
+pacman -Q > "$tmp/installed.list"
+
+for name in official manual installed; do
+    mv -T "$tmp/$name.list" "$LIST_DIR/$name.list"
+done
+echo "Updated package inventories in $LIST_DIR"
