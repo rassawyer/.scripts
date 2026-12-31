@@ -1,6 +1,5 @@
-# This file is just a placeholder, so that future me doesn't get concerned
-# wondering why it doesn't exist.
+# Machine-specific settings. Keep machine.env.example in Git.
+/machine.env
+/lists/*/.inventory.*/
 
-# Currently, the only things that are actually getting ignored are a bunch of
-# things in the config dir, so see the .gitignore in there is you are looking
-# for what is actually ignored/included.
+# Application configuration rules live in config/.gitignore.
