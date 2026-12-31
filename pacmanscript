@@ -13,8 +13,12 @@ if (( EUID == 0 )); then
     exit 1
 fi
 
-echo "Authenticating..."
-sudo -v
+printf '%s\n' \
+    "This script will back up the pacman database, then use sudo to:" \
+    "  - Upgrade the system (pacman -Syu)" \
+    "  - Remove older cached packages (paccache -r)" \
+    "  - Refresh the filesystem search index (updatedb)" \
+    "Afterward, it will refresh package lists, check for orphans, and run syncup (git push)." >&2
 
 mkdir -p "$BACKUP_DIR" "$LIST_DIR"
 
@@ -24,13 +28,13 @@ tar -C /var/lib/pacman -cjf \
     local
 
 echo "Performing system upgrade..."
-sudo pacman -Syu
+sudo -p $'Upgrade the system with pacman.\n[sudo] Password for %p: ' pacman -Syu
 
 echo "Cleaning package cache..."
-sudo paccache -r
+sudo -p $'Remove older packages from the pacman cache.\n[sudo] Password for %p: ' paccache -r
 
 echo "Updating filesystem index..."
-sudo updatedb
+sudo -p $'Refresh the filesystem search index.\n[sudo] Password for %p: ' updatedb
 
 echo "Generating package inventories..."
 pacman -Qqen > "$LIST_DIR/official.list"
@@ -42,8 +46,6 @@ pacman -Qdt || true
 
 echo "Pushing updated lists to remote..."
 syncup
-
-sudo -k
 
 echo "System maintenance completed successfully."
 
